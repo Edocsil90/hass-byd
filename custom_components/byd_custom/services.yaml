@@ -1,0 +1,18 @@
+open_windows:
+  fields:
+    device_id:
+      selector:
+        device:
+          integration: byd_custom
+    pin:
+      example: "123456"
+      selector:
+        text:
+          type: password
+
+adopt_legacy_entity_ids:
+  fields:
+    dry_run:
+      default: true
+      selector:
+        boolean:

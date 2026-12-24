@@ -1,0 +1,33 @@
+{
+  "entity": {
+    "sensor": {
+      "endurance_mileage": { "default": "mdi:map-marker-distance" },
+      "total_mileage": { "default": "mdi:counter" },
+      "left_front_tire_pressure": { "default": "mdi:car-tire-alert" },
+      "right_front_tire_pressure": { "default": "mdi:car-tire-alert" },
+      "left_rear_tire_pressure": { "default": "mdi:car-tire-alert" },
+      "right_rear_tire_pressure": { "default": "mdi:car-tire-alert" },
+      "charge_state": { "default": "mdi:ev-station" },
+      "charge_remaining_time": { "default": "mdi:battery-clock" },
+      "oil_percent": { "default": "mdi:gas-station" },
+      "oil_endurance": { "default": "mdi:gas-station" },
+      "last_50km_avg_fuel_consumption": { "default": "mdi:gas-station" },
+      "lifetime_avg_fuel_consumption": { "default": "mdi:gas-station" },
+      "gps_last_updated": { "default": "mdi:crosshairs-gps" }
+    },
+    "switch": {
+      "car_on": { "default": "mdi:car" },
+      "windows": { "default": "mdi:car-door", "state": { "on": "mdi:window-open" } },
+      "battery_heat": { "default": "mdi:heat-wave" },
+      "steering_wheel_heat": { "default": "mdi:steering" },
+      "disable_polling": { "default": "mdi:sync-off" }
+    },
+    "device_tracker": {
+      "location": { "default": "mdi:car" }
+    }
+  },
+  "services": {
+    "open_windows": { "service": "mdi:window-open" },
+    "adopt_legacy_entity_ids": { "service": "mdi:swap-horizontal" }
+  }
+}

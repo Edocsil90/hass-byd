@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Home Assistant
+/config/
+*.log
+*.db
+home-assistant_v2.db*
+.storage/
+
+# Nunca publicar credenciais nem capturas de tráfego
+secrets.yaml
+.env
+.env.*
+*.pem
+*.key
+*.pcap
+*.har
+diagnostics-*.json
+config_entry-*.json
+
+# Editores e sistema
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

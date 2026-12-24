@@ -1,0 +1,339 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conta BYD",
+        "description": "Use uma conta dedicada ao Home Assistant: a BYD só permite uma sessão por conta, por isso partilhar a sua iria terminar a sessão na app. Antes de continuar, defina o PIN de controlo na app da BYD com essa mesma conta.",
+        "data": {
+          "username": "E-mail",
+          "password": "Palavra-passe",
+          "control_pin": "PIN de controlo",
+          "country": "País da conta"
+        },
+        "data_description": {
+          "password": "Só são usados os primeiros 21 caracteres, tal como na app da BYD.",
+          "control_pin": "Os 6 dígitos definidos na app da BYD. Sem ele, a integração só faz leituras.",
+          "username": "O endereço com que a conta BYD foi criada.",
+          "country": "Determina o servidor. Portugal usa o europeu."
+        }
+      },
+      "reauth_confirm": {
+        "data": {
+          "password": "Palavra-passe",
+          "control_pin": "PIN de controlo"
+        },
+        "data_description": {
+          "password": "Só são usados os primeiros 21 caracteres, tal como na app da BYD.",
+          "control_pin": "Os 6 dígitos definidos na app da BYD. Sem ele, a integração só faz leituras."
+        },
+        "title": "Iniciar sessão na BYD novamente",
+        "description": "A BYD deixou de aceitar a palavra-passe guardada. Deixe o PIN vazio para manter o atual."
+      },
+      "reconfigure": {
+        "data": {
+          "password": "Palavra-passe",
+          "control_pin": "PIN de controlo",
+          "country": "País da conta"
+        },
+        "data_description": {
+          "password": "Só são usados os primeiros 21 caracteres, tal como na app da BYD.",
+          "control_pin": "Os 6 dígitos definidos na app da BYD. Sem ele, a integração só faz leituras.",
+          "country": "Determina o servidor. Portugal usa o europeu."
+        },
+        "title": "Alterar o PIN ou a palavra-passe",
+        "description": "Os campos vazios mantêm o valor atual."
+      }
+    },
+    "error": {
+      "invalid_auth": "A BYD recusou o início de sessão. Verifique o e-mail, a palavra-passe (primeiros 21 caracteres) e o país.",
+      "invalid_pin": "O PIN de controlo está errado. Confirme-o na app da BYD antes de tentar de novo: a BYD bloqueia o controlo remoto após algumas tentativas erradas.",
+      "invalid_pin_format": "O PIN tem 6 dígitos.",
+      "pin_locked": "A BYD bloqueou o controlo remoto por hoje, após demasiados PIN errados.",
+      "pin_not_set": "Esta conta ainda não tem PIN de controlo. Defina-o na app da BYD, com sessão iniciada nesta conta.",
+      "no_vehicles": "A conta não tem veículos. Partilhe o carro com ela na app da BYD e aceite o convite.",
+      "busy": "O serviço da BYD está ocupado. Tente novamente dentro de alguns minutos.",
+      "cannot_connect": "Não foi possível ligar à BYD.",
+      "unknown": "Erro inesperado. Consulte o registo para mais detalhes."
+    },
+    "abort": {
+      "already_configured": "Esta conta já está configurada.",
+      "reauth_successful": "As credenciais foram atualizadas.",
+      "reconfigure_successful": "As alterações foram guardadas."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções da BYD",
+        "data": {
+          "require_pin": "Pedir o PIN para destrancar e para abrir janelas",
+          "poll_interval": "Intervalo da telemetria",
+          "gps_enabled": "Seguir a localização",
+          "gps_interval": "Intervalo da localização",
+          "climate_duration": "Duração da climatização",
+          "mqtt_enabled": "Receber atualizações em tempo real (MQTT)"
+        },
+        "data_description": {
+          "require_pin": "O PIN tem de ser introduzido (ou indicado pela automatização) de cada vez. Se desligado, só é verificado, junto da BYD, o PIN guardado.",
+          "poll_interval": "Cada leitura acorda o carro; intervalos curtos gastam bateria.",
+          "gps_enabled": "Se desligado, a posição nunca é pedida nem registada.",
+          "climate_duration": "O carro desliga a climatização ao fim deste tempo."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "elec_percent": {
+        "name": "Nível da bateria"
+      },
+      "endurance_mileage": {
+        "name": "Autonomia"
+      },
+      "total_mileage": {
+        "name": "Odómetro"
+      },
+      "speed": {
+        "name": "Velocidade"
+      },
+      "temp_in_car": {
+        "name": "Temperatura do habitáculo"
+      },
+      "temp_out_car": {
+        "name": "Temperatura exterior"
+      },
+      "pm": {
+        "name": "PM2.5"
+      },
+      "left_front_tire_pressure": {
+        "name": "Pressão do pneu dianteiro esquerdo"
+      },
+      "right_front_tire_pressure": {
+        "name": "Pressão do pneu dianteiro direito"
+      },
+      "left_rear_tire_pressure": {
+        "name": "Pressão do pneu traseiro esquerdo"
+      },
+      "right_rear_tire_pressure": {
+        "name": "Pressão do pneu traseiro direito"
+      },
+      "battery_power": {
+        "name": "Potência da bateria"
+      },
+      "charge_state": {
+        "name": "Estado do carregamento",
+        "state": {
+          "not_charging": "Sem carregar",
+          "charging": "A carregar",
+          "waiting": "À espera da hora agendada",
+          "idle": "Inativo"
+        }
+      },
+      "charge_power": {
+        "name": "Potência de carregamento"
+      },
+      "charge_remaining_time": {
+        "name": "Tempo restante de carregamento"
+      },
+      "oil_percent": {
+        "name": "Nível de combustível"
+      },
+      "oil_endurance": {
+        "name": "Autonomia a combustível"
+      },
+      "last_50km_avg_ev_consumption": {
+        "name": "Consumo elétrico médio nos últimos 50 km"
+      },
+      "last_50km_avg_fuel_consumption": {
+        "name": "Consumo médio de combustível nos últimos 50 km"
+      },
+      "lifetime_avg_ev_consumption": {
+        "name": "Consumo elétrico médio total"
+      },
+      "lifetime_avg_fuel_consumption": {
+        "name": "Consumo médio total de combustível"
+      },
+      "last_updated": {
+        "name": "Última atualização da telemetria"
+      },
+      "gps_last_updated": {
+        "name": "Última atualização do GPS"
+      }
+    },
+    "binary_sensor": {
+      "is_online": {
+        "name": "Online"
+      },
+      "is_charging": {
+        "name": "Carregamento"
+      },
+      "is_charger_connected": {
+        "name": "Carregador ligado"
+      },
+      "is_any_door_open": {
+        "name": "Portas"
+      },
+      "is_any_window_open": {
+        "name": "Janelas"
+      },
+      "is_locked": {
+        "name": "Fechaduras"
+      },
+      "ac_running": {
+        "name": "Ar condicionado"
+      },
+      "vehicle_state": {
+        "name": "Veículo ligado"
+      },
+      "left_front_door": {
+        "name": "Porta dianteira esquerda"
+      },
+      "right_front_door": {
+        "name": "Porta dianteira direita"
+      },
+      "left_rear_door": {
+        "name": "Porta traseira esquerda"
+      },
+      "right_rear_door": {
+        "name": "Porta traseira direita"
+      },
+      "trunk_lid": {
+        "name": "Bagageira"
+      },
+      "forehold": {
+        "name": "Capô"
+      },
+      "left_front_window": {
+        "name": "Janela dianteira esquerda"
+      },
+      "right_front_window": {
+        "name": "Janela dianteira direita"
+      },
+      "left_rear_window": {
+        "name": "Janela traseira esquerda"
+      },
+      "right_rear_window": {
+        "name": "Janela traseira direita"
+      },
+      "skylight": {
+        "name": "Teto de abrir"
+      }
+    },
+    "switch": {
+      "car_on": {
+        "name": "Climatização a 21 °C"
+      },
+      "windows": {
+        "name": "Janelas (ventilação)"
+      },
+      "battery_heat": {
+        "name": "Aquecimento da bateria"
+      },
+      "steering_wheel_heat": {
+        "name": "Aquecimento do volante"
+      },
+      "disable_polling": {
+        "name": "Suspender leituras"
+      }
+    },
+    "lock": {
+      "lock": {
+        "name": "Fechadura"
+      }
+    },
+    "climate": {
+      "climate": {
+        "name": "Climatização",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "max_heat": "Calor máximo",
+              "max_cool": "Frio máximo"
+            }
+          }
+        }
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Localização"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "A BYD recusou as credenciais da conta."
+    },
+    "no_vehicles": {
+      "message": "A conta não tem veículos."
+    },
+    "update_failed": {
+      "message": "Não foi possível ler o carro: {error}"
+    },
+    "pin_missing": {
+      "message": "Não há PIN de controlo configurado. Adicione-o na integração, em Reconfigurar."
+    },
+    "pin_required": {
+      "message": "Esta ação exige o PIN de controlo."
+    },
+    "pin_wrong": {
+      "message": "PIN errado. Nada foi enviado ao carro."
+    },
+    "pin_locked": {
+      "message": "Demasiados PIN errados. Aguarde 5 minutos."
+    },
+    "pin_rejected": {
+      "message": "A BYD recusou o PIN de controlo (código {code}). Os comandos ficam desligados até reconfigurar a integração."
+    },
+    "windows_need_pin": {
+      "message": "Abrir as janelas exige o PIN, que um interruptor não consegue pedir. Use a ação byd_custom.open_windows ou desligue o pedido de PIN nas opções."
+    },
+    "not_supported": {
+      "message": "O carro, ou esta conta, não suporta este comando."
+    },
+    "command_timeout": {
+      "message": "O carro não confirmou o comando. Pode estar em repouso ou sem rede; verifique o estado antes de tentar de novo."
+    },
+    "command_rejected": {
+      "message": "O carro rejeitou o comando."
+    },
+    "command_failed": {
+      "message": "O comando falhou: {error}"
+    },
+    "vehicle_not_found": {
+      "message": "Veículo não encontrado, ou há mais do que um: escolha o dispositivo."
+    }
+  },
+  "issues": {
+    "pin_rejected": {
+      "title": "A BYD recusa o PIN de controlo",
+      "description": "Os comandos remotos estão desligados, para que novas tentativas não bloqueiem o controlo remoto. Confirme o PIN na app da BYD e escolha **Reconfigurar** na integração BYD Custom."
+    }
+  },
+  "services": {
+    "open_windows": {
+      "name": "Abrir janelas",
+      "description": "Entreabre as janelas, para ventilar o carro.",
+      "fields": {
+        "device_id": {
+          "name": "Veículo",
+          "description": "Desnecessário quando só há um."
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "PIN de controlo do carro."
+        }
+      }
+    },
+    "adopt_legacy_entity_ids": {
+      "name": "Herdar os entity_id do byd_vehicle",
+      "description": "Dá a estas entidades os identificadores das do byd_vehicle, para que dashboards e automatizações continuem a funcionar. As entidades antigas são renomeadas, não apagadas.",
+      "fields": {
+        "dry_run": {
+          "name": "Apenas simular",
+          "description": "Mostra o que mudaria, sem alterar nada."
+        }
+      }
+    }
+  }
+}

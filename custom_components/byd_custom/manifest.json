@@ -1,0 +1,13 @@
+{
+  "domain": "byd_custom",
+  "name": "BYD Custom",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/Edocsil90/hass-byd",
+  "integration_type": "hub",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/Edocsil90/hass-byd/issues",
+  "loggers": ["custom_components.byd_custom"],
+  "requirements": [],
+  "version": "1.0.0"
+}

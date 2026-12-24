@@ -1,0 +1,73 @@
+BYD Custom
+==========
+
+This project does not install or import pyBYD or hass-byd-vehicle, but it builds
+on the protocol knowledge of both, and parts of the code are adapted from them:
+
+* custom_components/byd_custom/api/crypto.py
+    the Bangcle envelope, adapted from pyBYD
+* custom_components/byd_custom/api/bangcle_tables.bin
+    copied unchanged from pyBYD 0.0.98 (src/pybyd/data/bangcle_tables.bin),
+    SHA-256 5d7577f6298441a393898a6283b043495f3918f80d86c41191d9cf48a1c99a1f.
+    According to pyBYD, these tables were extracted from the libencrypt.so
+    library of the official BYD app.
+* custom_components/byd_custom/api/client.py, models.py and mqtt.py
+    endpoints, fields, status codes and retry rules documented by pyBYD
+* custom_components/byd_custom/const.py
+    countries and servers, from hass-byd-vehicle
+
+  pyBYD             https://github.com/jkaberg/pyBYD
+  hass-byd-vehicle  https://github.com/jkaberg/hass-byd-vehicle
+
+BYD is a trademark of BYD Company Limited, which is not affiliated with this
+project and does not endorse it.
+
+License of pyBYD
+----------------
+
+MIT License
+
+Copyright (c) 2026 Joel Kåberg
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+License of hass-byd-vehicle
+---------------------------
+
+MIT License
+
+Copyright (c) 2026 jkaberg
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

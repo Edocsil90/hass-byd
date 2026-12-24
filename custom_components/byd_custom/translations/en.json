@@ -1,0 +1,339 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BYD account",
+        "description": "Use an account just for Home Assistant: BYD allows one session per account, so sharing yours would log you out of the app. Set the control PIN in the BYD app, with that same account, before you continue.",
+        "data": {
+          "username": "E-mail",
+          "password": "Password",
+          "control_pin": "Control PIN",
+          "country": "Country of the account"
+        },
+        "data_description": {
+          "password": "Only the first 21 characters are used, like in the BYD app.",
+          "control_pin": "The 6 digits set in the BYD app. Without it the integration is read-only.",
+          "username": "The address the BYD account was created with.",
+          "country": "It decides the server. Portugal uses the European one."
+        }
+      },
+      "reauth_confirm": {
+        "data": {
+          "password": "Password",
+          "control_pin": "Control PIN"
+        },
+        "data_description": {
+          "password": "Only the first 21 characters are used, like in the BYD app.",
+          "control_pin": "The 6 digits set in the BYD app. Without it the integration is read-only."
+        },
+        "title": "Log in to BYD again",
+        "description": "BYD no longer accepts the saved password. Leave the PIN empty to keep the current one."
+      },
+      "reconfigure": {
+        "data": {
+          "password": "Password",
+          "control_pin": "Control PIN",
+          "country": "Country of the account"
+        },
+        "data_description": {
+          "password": "Only the first 21 characters are used, like in the BYD app.",
+          "control_pin": "The 6 digits set in the BYD app. Without it the integration is read-only.",
+          "country": "It decides the server. Portugal uses the European one."
+        },
+        "title": "Change the PIN or password",
+        "description": "Fields left empty keep their current value."
+      }
+    },
+    "error": {
+      "invalid_auth": "BYD refused the login. Check the e-mail, the password (first 21 characters) and the country.",
+      "invalid_pin": "The control PIN is wrong. Check it in the BYD app before trying again: BYD blocks remote control after a few wrong attempts.",
+      "invalid_pin_format": "The PIN has 6 digits.",
+      "pin_locked": "BYD blocked remote control for today, after too many wrong PINs.",
+      "pin_not_set": "This account has no control PIN yet. Set it in the BYD app, logged in with this account.",
+      "no_vehicles": "The account has no vehicles. Share the car with it in the BYD app and accept the invitation.",
+      "busy": "The BYD service is busy. Try again in a few minutes.",
+      "cannot_connect": "Could not connect to BYD.",
+      "unknown": "Unexpected error. See the log for details."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "The credentials were updated.",
+      "reconfigure_successful": "The changes were saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BYD options",
+        "data": {
+          "require_pin": "Ask for the PIN to unlock and to open windows",
+          "poll_interval": "Telemetry interval",
+          "gps_enabled": "Track the location",
+          "gps_interval": "Location interval",
+          "climate_duration": "Climate duration",
+          "mqtt_enabled": "Receive updates in real time (MQTT)"
+        },
+        "data_description": {
+          "require_pin": "The PIN has to be typed (or given by the automation) every time. If off, only the saved PIN is checked, with BYD.",
+          "poll_interval": "Every reading wakes the car up; short intervals drain the battery.",
+          "gps_enabled": "If off, the position is never requested nor recorded.",
+          "climate_duration": "The car switches the climate off after this time."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "elec_percent": {
+        "name": "Battery level"
+      },
+      "endurance_mileage": {
+        "name": "Range"
+      },
+      "total_mileage": {
+        "name": "Odometer"
+      },
+      "speed": {
+        "name": "Speed"
+      },
+      "temp_in_car": {
+        "name": "Cabin temperature"
+      },
+      "temp_out_car": {
+        "name": "Exterior temperature"
+      },
+      "pm": {
+        "name": "PM2.5"
+      },
+      "left_front_tire_pressure": {
+        "name": "Front left tire pressure"
+      },
+      "right_front_tire_pressure": {
+        "name": "Front right tire pressure"
+      },
+      "left_rear_tire_pressure": {
+        "name": "Rear left tire pressure"
+      },
+      "right_rear_tire_pressure": {
+        "name": "Rear right tire pressure"
+      },
+      "battery_power": {
+        "name": "Battery power"
+      },
+      "charge_state": {
+        "name": "Charge state",
+        "state": {
+          "not_charging": "Not charging",
+          "charging": "Charging",
+          "waiting": "Waiting for the schedule",
+          "idle": "Idle"
+        }
+      },
+      "charge_power": {
+        "name": "Charging power"
+      },
+      "charge_remaining_time": {
+        "name": "Charge remaining time"
+      },
+      "oil_percent": {
+        "name": "Fuel level"
+      },
+      "oil_endurance": {
+        "name": "Fuel range"
+      },
+      "last_50km_avg_ev_consumption": {
+        "name": "Last 50km average EV consumption"
+      },
+      "last_50km_avg_fuel_consumption": {
+        "name": "Last 50km average fuel consumption"
+      },
+      "lifetime_avg_ev_consumption": {
+        "name": "Lifetime average EV consumption"
+      },
+      "lifetime_avg_fuel_consumption": {
+        "name": "Lifetime average fuel consumption"
+      },
+      "last_updated": {
+        "name": "Telemetry last updated"
+      },
+      "gps_last_updated": {
+        "name": "GPS last updated"
+      }
+    },
+    "binary_sensor": {
+      "is_online": {
+        "name": "Online"
+      },
+      "is_charging": {
+        "name": "Charging"
+      },
+      "is_charger_connected": {
+        "name": "Charger connected"
+      },
+      "is_any_door_open": {
+        "name": "Doors"
+      },
+      "is_any_window_open": {
+        "name": "Windows"
+      },
+      "is_locked": {
+        "name": "Locked"
+      },
+      "ac_running": {
+        "name": "A/C"
+      },
+      "vehicle_state": {
+        "name": "Vehicle on"
+      },
+      "left_front_door": {
+        "name": "Front left door"
+      },
+      "right_front_door": {
+        "name": "Front right door"
+      },
+      "left_rear_door": {
+        "name": "Rear left door"
+      },
+      "right_rear_door": {
+        "name": "Rear right door"
+      },
+      "trunk_lid": {
+        "name": "Trunk"
+      },
+      "forehold": {
+        "name": "Frunk"
+      },
+      "left_front_window": {
+        "name": "Front left window"
+      },
+      "right_front_window": {
+        "name": "Front right window"
+      },
+      "left_rear_window": {
+        "name": "Rear left window"
+      },
+      "right_rear_window": {
+        "name": "Rear right window"
+      },
+      "skylight": {
+        "name": "Skylight"
+      }
+    },
+    "switch": {
+      "car_on": {
+        "name": "A/C on"
+      },
+      "windows": {
+        "name": "Windows"
+      },
+      "battery_heat": {
+        "name": "Battery heat"
+      },
+      "steering_wheel_heat": {
+        "name": "Steering wheel heating"
+      },
+      "disable_polling": {
+        "name": "Disable polling"
+      }
+    },
+    "lock": {
+      "lock": {
+        "name": "Lock"
+      }
+    },
+    "climate": {
+      "climate": {
+        "name": "Climate",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "max_heat": "Maximum heat",
+              "max_cool": "Maximum cool"
+            }
+          }
+        }
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Location"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "BYD refused the account credentials."
+    },
+    "no_vehicles": {
+      "message": "The account has no vehicles."
+    },
+    "update_failed": {
+      "message": "Could not read the car: {error}"
+    },
+    "pin_missing": {
+      "message": "No control PIN is configured. Add it in the integration, under Reconfigure."
+    },
+    "pin_required": {
+      "message": "The control PIN is needed for this action."
+    },
+    "pin_wrong": {
+      "message": "Wrong PIN. Nothing was sent to the car."
+    },
+    "pin_locked": {
+      "message": "Too many wrong PINs. Wait 5 minutes."
+    },
+    "pin_rejected": {
+      "message": "BYD refused the control PIN (code {code}). Commands stay off until you reconfigure the integration."
+    },
+    "windows_need_pin": {
+      "message": "Opening the windows needs the PIN, which a switch cannot ask for. Use the action byd_custom.open_windows, or turn off the PIN request in the options."
+    },
+    "not_supported": {
+      "message": "The car, or this account, does not support this command."
+    },
+    "command_timeout": {
+      "message": "The car did not confirm the command. It may be asleep or out of coverage; check its state before trying again."
+    },
+    "command_rejected": {
+      "message": "The car rejected the command."
+    },
+    "command_failed": {
+      "message": "The command failed: {error}"
+    },
+    "vehicle_not_found": {
+      "message": "Vehicle not found, or more than one: choose the device."
+    }
+  },
+  "issues": {
+    "pin_rejected": {
+      "title": "BYD refuses the control PIN",
+      "description": "Remote commands are off, so that further attempts do not block remote control. Check the PIN in the BYD app, then choose **Reconfigure** in the BYD Custom integration."
+    }
+  },
+  "services": {
+    "open_windows": {
+      "name": "Open windows",
+      "description": "Opens the windows a crack, to ventilate the car.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "Not needed when there is only one."
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Control PIN of the car."
+        }
+      }
+    },
+    "adopt_legacy_entity_ids": {
+      "name": "Take over the entity ids of byd_vehicle",
+      "description": "Gives these entities the ids of the byd_vehicle ones, so dashboards and automations keep working. The old entities are renamed, not deleted.",
+      "fields": {
+        "dry_run": {
+          "name": "Only simulate",
+          "description": "Shows what would change, without changing it."
+        }
+      }
+    }
+  }
+}
