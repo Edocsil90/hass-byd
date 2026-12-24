@@ -60,6 +60,8 @@ _MAX_FAILURES: Final = 3
 _MAX_BUSY_FACTOR: Final = 8
 _REFRESH_AFTER_COMMAND: Final = 15
 _EXPECTATION_SECONDS: Final = 90.0
+_TELEMETRY: Final = "telemetry"
+_RETRY_UNSUPPORTED: Final = 6 * 3600.0
 
 
 class PinGuard:
@@ -155,11 +157,14 @@ class BydCoordinator(DataUpdateCoordinator[VehicleState]):
         self._state = VehicleState()
         # what a confirmed command changed, until the car reports it
         self._expected: dict[tuple[str, str], tuple[Any, float]] = {}
-        self._unsupported: set[str] = set()
+        # sections the cloud called unsupported, and when to ask again
+        self._unsupported: dict[str, float] = {}
         self._failures = 0
         self._busy_factor = 1
         self._polling = True
-        self._force = False
+        # the first reading happens even with polling off, or a restart would
+        # leave the locks, doors and windows unknown
+        self._force = True
         self._cancel_refresh: CALLBACK_TYPE | None = None
         self.data = self._state
 
@@ -223,20 +228,31 @@ class BydCoordinator(DataUpdateCoordinator[VehicleState]):
             await self.async_request_refresh()
 
     async def _read[T](self, name: str, read: Callable[[str], Awaitable[T]]) -> T | None:
-        """Read one section. Returns ``None`` when there is nothing new."""
-        if name in self._unsupported:
+        """Read one optional section. Returns ``None`` when there is nothing new.
+
+        The cloud says "not supported" for unrelated, passing problems too, so
+        the section is only left alone for a while.
+        """
+        if monotonic() < self._unsupported.get(name, 0.0):
             return None
         try:
-            return await read(self.vehicle.vin)
+            data = await read(self.vehicle.vin)
         except BydAuthenticationError as exc:
             raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN, translation_key="auth_failed"
             ) from exc
         except BydNotSupportedError as exc:
-            self._unsupported.add(name)
-            _LOGGER.info("The car does not provide %s (code %s)", name, exc.code)
+            if name == _TELEMETRY:
+                # every car has it: count it as a failure, so it gets noticed
+                raise
+            if name not in self._unsupported:
+                _LOGGER.info("The car does not provide %s (code %s)", name, exc.code)
+            self._unsupported[name] = monotonic() + _RETRY_UNSUPPORTED
         except BydDataUnavailableError as exc:
             _LOGGER.debug("No new %s, the car may be asleep: %s", name, exc)
+        else:
+            self._unsupported.pop(name, None)
+            return data
         return None
 
     async def _async_update_data(self) -> VehicleState:
@@ -248,7 +264,7 @@ class BydCoordinator(DataUpdateCoordinator[VehicleState]):
         error: BydError | None = None
 
         try:
-            if (realtime := await self._read("telemetry", self.client.get_realtime)) is not None:
+            if (realtime := await self._read(_TELEMETRY, self.client.get_realtime)) is not None:
                 self._state = replace(
                     self._state, realtime=merge_realtime(self._state.realtime, realtime)
                 )

@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
+    mock_restore_cache,
     mock_restore_cache_with_extra_data,
 )
 
@@ -287,6 +288,59 @@ async def test_polling(hass: HomeAssistant, cloud: FakeCloud, entry: MockConfigE
     await hass.async_block_till_done()
     assert coordinator.update_interval == timedelta(seconds=300)
     assert hass.states.get(BATTERY).state == "71"
+
+
+async def test_telemetry_recovers_from_a_refusal(
+    hass: HomeAssistant, cloud: FakeCloud, entry: MockConfigEntry
+) -> None:
+    await setup(hass, entry)
+    coordinator = entry.runtime_data.coordinators[VIN]
+    endpoint = "/vehicleInfo/vehicle/vehicleRealTimeRequest"
+    # refused as owner and as guest: "not supported", though the car is fine
+    cloud.errors[endpoint] = ["1001"] * 2
+    cloud.realtime["elecPercent"] = 50
+    await coordinator.async_refresh()
+    assert hass.states.get(BATTERY).state == "71"
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(BATTERY).state == "50"
+
+    # if it goes on, it shows, instead of freezing on old values
+    cloud.errors[endpoint] = ["1001"] * 6
+    for _ in range(3):
+        await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(BATTERY).state == "unavailable"
+
+
+async def test_optional_data_is_asked_again_later(
+    hass: HomeAssistant, cloud: FakeCloud, entry: MockConfigEntry
+) -> None:
+    cloud.errors["/control/smartCharge/homePage"] = ["1001"]
+    await setup(hass, entry)
+    coordinator = entry.runtime_data.coordinators[VIN]
+    plug = "binary_sensor.byd_seal_charger_connected"
+    before = cloud.endpoints().count("/control/smartCharge/homePage")
+    await coordinator.async_refresh()
+    assert cloud.endpoints().count("/control/smartCharge/homePage") == before
+    assert hass.states.get(plug).state == STATE_UNKNOWN
+    with patch("custom_components.byd_custom.coordinator.monotonic", return_value=1e12):
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+    assert hass.states.get(plug).state == "off"
+
+
+async def test_restart_with_polling_off_reads_once(
+    hass: HomeAssistant, cloud: FakeCloud, entry: MockConfigEntry
+) -> None:
+    mock_restore_cache(hass, [State("switch.byd_seal_disable_polling", "on")])
+    await setup(hass, entry)
+    assert hass.states.get("switch.byd_seal_disable_polling").state == "on"
+    assert hass.states.get(LOCK).state == "locked"
+    sent = len(cloud.calls)
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(days=1))
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(cloud.calls) == sent
 
 
 async def test_push(hass: HomeAssistant, cloud: FakeCloud, entry: MockConfigEntry) -> None:
