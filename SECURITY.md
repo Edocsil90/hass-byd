@@ -2,11 +2,9 @@
 
 ## Comunicar uma vulnerabilidade
 
-O repositório é privado: quem tem acesso pode abrir uma *issue*, com a versão, os passos para reproduzir e o impacto. Só a versão mais recente recebe correções.
+Não abra uma *issue* pública. Use **Security → Report a vulnerability** neste repositório (comunicação privada do GitHub) e indique a versão, os passos para reproduzir e o impacto. Só a versão mais recente recebe correções.
 
 Antes de enviar registos ou diagnósticos, confirme que não contêm dados pessoais. A integração mascara-os, mas outros componentes do Home Assistant podem não o fazer.
-
-> Se o repositório passar a público, as vulnerabilidades devem deixar de ser comunicadas em *issues*: ative *Private vulnerability reporting* nas definições de segurança do GitHub.
 
 ## Boas práticas de utilização
 

@@ -1,5 +1,6 @@
 # BYD Custom para Home Assistant
 
+[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
 [![Security audit](https://github.com/Edocsil90/hass-byd/actions/workflows/security-audit.yml/badge.svg)](https://github.com/Edocsil90/hass-byd/actions/workflows/security-audit.yml)
 [![Validate](https://github.com/Edocsil90/hass-byd/actions/workflows/validate.yml/badge.svg)](https://github.com/Edocsil90/hass-byd/actions/workflows/validate.yml)
 
@@ -19,15 +20,13 @@ Requer o Home Assistant 2026.2 ou mais recente.
 
 ## Instalação
 
-O HACS não aceita repositórios privados, por isso a instalação é manual:
+**HACS (recomendado)**
 
-1. Na página do repositório, *Code → Download ZIP*, e extraia o ficheiro.
-2. Copie a pasta `custom_components/byd_custom` para a pasta `custom_components` da configuração do Home Assistant (por exemplo com o *add-on* Samba share). Crie `custom_components` se não existir.
-3. Reinicie o Home Assistant.
+[![Abrir no HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Edocsil90&repository=hass-byd&category=Integration)
 
-Para atualizar, apague a pasta `byd_custom` e repita os passos. A configuração, as entidades e o histórico mantêm-se.
+Ou à mão: no HACS, menu ⋮ → *Repositórios personalizados* → `https://github.com/Edocsil90/hass-byd`, tipo *Integração* → transferir **BYD Custom** → reiniciar o Home Assistant.
 
-Se um dia tornar o repositório público, pode instalá-lo no HACS como repositório personalizado: a estrutura já é compatível. Antes disso, leia no [NOTICE](NOTICE) a origem de `bangcle_tables.bin`.
+**Manual:** copie `custom_components/byd_custom` para a pasta `custom_components` da configuração e reinicie.
 
 Depois: *Definições → Dispositivos e serviços → Adicionar integração → BYD Custom*. Portugal usa o servidor europeu, escolhido a partir do país da conta.
 
