@@ -21,8 +21,8 @@ from custom_components.byd_custom.const import (
 )
 
 VIN = "LGXCE4CB1R0123456"
-USERNAME = "carro@example.com"
-PASSWORD = "uma-password-comprida-demais"  # cut to 21 characters
+USERNAME = "car@example.com"
+PASSWORD = "a-password-that-is-too-long"  # cut to 21 characters
 PIN = "135790"
 DEVICE = "0123456789ABCDEF0123456789ABCDEF"
 

@@ -16,7 +16,7 @@ htmlcov/
 home-assistant_v2.db*
 .storage/
 
-# Nunca publicar credenciais nem capturas de tráfego
+# Never publish credentials or traffic captures
 secrets.yaml
 .env
 .env.*
@@ -27,7 +27,7 @@ secrets.yaml
 diagnostics-*.json
 config_entry-*.json
 
-# Editores e sistema
+# Editors and operating systems
 .idea/
 .vscode/
 .DS_Store

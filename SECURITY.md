@@ -1,38 +1,41 @@
-# Política de segurança
+# Security policy
 
-## Comunicar uma vulnerabilidade
+## Reporting a vulnerability
 
-Não abra uma *issue* pública. Use **Security → Report a vulnerability** neste repositório (comunicação privada do GitHub) e indique a versão, os passos para reproduzir e o impacto. Só a versão mais recente recebe correções.
+Do not open a public issue. Use **Security → Report a vulnerability** in this repository (private reporting on GitHub) and include the version, the steps to reproduce and the impact. Only the latest version receives fixes.
 
-Antes de enviar registos ou diagnósticos, confirme que não contêm dados pessoais. A integração mascara-os, mas outros componentes do Home Assistant podem não o fazer.
+Before you send logs or diagnostics, make sure they contain no personal data. The integration masks it, but other parts of Home Assistant may not.
 
-## Boas práticas de utilização
+## Good practices
 
-1. **Use uma conta BYD só para o Home Assistant** e partilhe o carro com ela na app, com as permissões estritamente necessárias. Se a instalação for comprometida, basta retirar a partilha.
-2. **Use uma palavra-passe única.** A BYD só considera os primeiros 21 caracteres; escolha uma aleatória com exatamente esse comprimento.
-3. **Mude o PIN de controlo** de seis em seis meses, e de imediato quando alguém com acesso ao Home Assistant deixar de o dever ter, quando perder um telemóvel com a app ou quando partilhar uma cópia de segurança. Mude-o na app da BYD e depois em *Reconfigurar*, na integração.
-4. **Mantenha ligado o pedido de PIN** para destrancar e abrir janelas.
-5. **Não exponha o Home Assistant diretamente à Internet** sem HTTPS e autenticação em dois passos.
-6. **Trate as cópias de segurança como credenciais** e cifre-as.
+1. **Use a BYD account just for Home Assistant** and share the car with it in the app, with only the permissions it needs. If the installation is compromised, removing the share is enough.
+2. **Use a unique password.** BYD only considers the first 21 characters; pick a random one of exactly that length.
+3. **Change the control PIN** every six months, and right away when someone with access to Home Assistant should no longer have it, when a phone with the app is lost, or after sharing a backup. Change it in the BYD app, then under *Reconfigure* in the integration.
+4. **Keep the PIN request on** for unlocking and for opening windows.
+5. **Do not expose Home Assistant directly to the Internet** without HTTPS and multi-factor authentication.
+6. **Treat backups like credentials**, and encrypt them.
+7. **Keep Home Assistant up to date.** Versions before 2026.12.2 have [critical flaws](https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2/) in the `orjson` library.
 
-## O que a integração garante
+## What the integration guarantees
 
-As referências são ao OWASP Top 10 de 2021.
+The references are to the OWASP Top 10 of 2021.
 
-| Risco | Medida |
+| Risk | Measure |
 |---|---|
-| Interceção (OWASP A02, A05) | HTTPS e MQTT com TLS, com certificado e nome do servidor sempre validados. Não existe opção para desligar a validação. São recusados redirecionamentos, servidores fora de `byd.auto` e brokers indicados por endereço IP. |
-| Dados maliciosos (A03, A08) | Todo o JSON tem limites de tamanho e profundidade, e cada campo é validado por tipo e intervalo. Um valor implausível passa a «desconhecido». Não há `eval`, `exec`, `pickle` nem execução de comandos. |
-| Fuga de dados nos registos (A09) | Palavra-passe, PIN, *tokens*, VIN, e-mail e coordenadas são substituídos por `***REDACTED***` em todos os registos, erros e diagnósticos da integração. Os identificadores das entidades usam um *hash* do VIN. |
-| Abertura indevida do carro (A01, A07) | Destrancar e abrir janelas exige o PIN, comparado localmente em tempo constante, com bloqueio de 5 minutos após 5 erros. Antes de cada um destes comandos o PIN é também confirmado junto da BYD; se a confirmação falhar, por que motivo for, nada é enviado. |
-| Bloqueio do controlo remoto pela BYD | Um PIN recusado nunca é reenviado. Um PIN mal introduzido no Home Assistant nunca chega à BYD. |
-| Comando repetido | Um comando já entregue ao carro nunca é reenviado automaticamente. |
-| Dependências vulneráveis (A06) | A integração não instala pacotes. Bandit e Ruff correm a cada *push*, e o Dependabot vigia as ferramentas. As *actions* estão fixadas por *hash*. |
+| Interception (A02, A05) | HTTPS, and MQTT over TLS, always validating the certificate and the server name. There is no option to turn validation off. Redirects, servers outside `byd.auto` and brokers given as an IP address are refused. |
+| Malicious data (A03, A08) | All JSON is limited in size and depth, and every field is validated by type and range. An implausible value becomes "unknown". There is no `eval`, `exec`, `pickle` or shell command. |
+| Data leaking into logs (A09) | The password, PIN, tokens, VIN, e-mail address and coordinates are replaced with `***REDACTED***` in every log, error and diagnostics file of the integration. Entity identifiers use a hash of the VIN. |
+| Opening the car without permission (A01, A07) | Unlocking and opening windows require the PIN, compared locally in constant time, with a 5-minute lockout after 5 mistakes. Right before each of these commands the PIN is also checked with BYD; if that check fails, for whatever reason, nothing is sent. |
+| BYD blocking remote control | A refused PIN is never sent again. A PIN mistyped in Home Assistant never reaches BYD. |
+| Repeated commands | A command already handed to the car is never sent again automatically. |
+| Vulnerable dependencies (A06) | The integration installs no packages. Bandit and Ruff run on every push, and Dependabot watches the tools. The GitHub actions are pinned by hash. |
 
-## O que não pode garantir
+The local PIN request can be turned off in the options. The check with BYD cannot.
 
-- **As credenciais ficam em claro no disco.** O Home Assistant guarda-as em `.storage/core.config_entries`, como faz com todas as integrações. Quem ler esse ficheiro, ou uma cópia de segurança sem cifra, tem acesso ao carro.
-- **A criptografia do protocolo é da BYD e é fraca** (MD5, SHA-1, AES com IV nulo, chaves conhecidas). É usada apenas para falar com os servidores. A confidencialidade depende do TLS.
-- **O PIN pode ficar nos rastos (*traces*) de uma automatização**, mesmo vindo de `!secret`. Só os administradores os veem; use `trace: stored_traces: 0` nessas automatizações.
-- **O próprio Home Assistant regista a posição** no histórico, porque é o estado de uma entidade. Desligue o seguimento nas opções ou exclua a entidade do `recorder`.
-- **Quem administra o Home Assistant pode desligar o pedido de PIN** nas opções da integração.
+## What it cannot guarantee
+
+- **Credentials are stored on disk in clear text.** Home Assistant keeps them in `.storage/core.config_entries`, as it does for every integration. Anyone who can read that file, or an unencrypted backup, has access to the car.
+- **The cryptography of the protocol is BYD's, and it is weak** (MD5, SHA-1, AES with a null IV, known keys). It is only used to talk to the servers. Confidentiality depends on TLS.
+- **The PIN can end up in the traces of an automation**, even when it comes from `!secret`. Only administrators can see them; use `trace: stored_traces: 0` in those automations.
+- **Home Assistant itself records the position** in its history, because it is the state of an entity. Turn tracking off in the options, or exclude the entity from the `recorder`.
+- **Whoever administers Home Assistant can turn the PIN request off** in the options of the integration.

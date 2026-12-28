@@ -402,9 +402,9 @@ async def test_adopting_legacy_entity_ids(
     old_entry.add_to_hass(hass)
     registry = er.async_get(hass)
     old = {
-        "lock.o_meu_byd": ("lock", f"{VIN}_lock"),
-        "sensor.bateria_do_carro": ("sensor", f"{VIN}_realtime_elec_percent"),
-        "button.buzina": ("button", f"{VIN}_button_find_car"),  # no counterpart
+        "lock.my_byd": ("lock", f"{VIN}_lock"),
+        "sensor.car_battery_level": ("sensor", f"{VIN}_realtime_elec_percent"),
+        "button.horn": ("button", f"{VIN}_button_find_car"),  # no counterpart
     }
     for entity_id, (domain, unique_id) in old.items():
         registry.async_get_or_create(
@@ -434,18 +434,18 @@ async def test_adopting_legacy_entity_ids(
     simulated = await adopt()
     assert simulated["dry_run"] is True
     assert {item["to"] for item in simulated["changes"]} == {
-        "lock.o_meu_byd",
-        "sensor.bateria_do_carro",
+        "lock.my_byd",
+        "sensor.car_battery_level",
     }
     assert hass.states.get(LOCK) is not None
 
     await adopt(dry_run=False)
     await hass.async_block_till_done()
-    assert registry.async_get("lock.o_meu_byd").platform == DOMAIN
-    assert registry.async_get("lock.o_meu_byd_legacy").platform == "byd_vehicle"
-    assert registry.async_get("button.buzina").platform == "byd_vehicle"
-    assert hass.states.get("lock.o_meu_byd").state == "locked"
-    assert hass.states.get("sensor.bateria_do_carro").state == "71"
+    assert registry.async_get("lock.my_byd").platform == DOMAIN
+    assert registry.async_get("lock.my_byd_legacy").platform == "byd_vehicle"
+    assert registry.async_get("button.horn").platform == "byd_vehicle"
+    assert hass.states.get("lock.my_byd").state == "locked"
+    assert hass.states.get("sensor.car_battery_level").state == "71"
     assert hass.states.get(LOCK) is None
     assert (await adopt(dry_run=False))["changes"] == []  # harmless when repeated
 
@@ -461,7 +461,7 @@ async def test_config_flow(hass: HomeAssistant, cloud: FakeCloud) -> None:
         CONF_COUNTRY: "PT",
     }
     for change, errors in (
-        ({CONF_PASSWORD: "errada"}, {"base": "invalid_auth"}),
+        ({CONF_PASSWORD: "wrong"}, {"base": "invalid_auth"}),
         ({CONF_CONTROL_PIN: "12345"}, {CONF_CONTROL_PIN: "invalid_pin_format"}),
         ({CONF_CONTROL_PIN: "000000"}, {CONF_CONTROL_PIN: "invalid_pin"}),
     ):

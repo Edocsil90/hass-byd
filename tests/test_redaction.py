@@ -49,7 +49,7 @@ def test_by_key() -> None:
     [
         (f"car {VIN} is asleep", VIN),
         (f"car {VIN.lower()}", VIN.lower()),
-        ("login of ana.silva+byd@example.pt failed", "ana.silva"),
+        ("login of jane.doe+byd@example.pt failed", "jane.doe"),
         ("password=hunter2", "hunter2"),
         ('{"commandPwd": "E10ADC39", "a": 1}', "E10ADC39"),
         ("at 38.7223, -9.1393 now", "38.7223"),

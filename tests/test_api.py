@@ -56,12 +56,12 @@ async def client(cloud: FakeCloud):
 def test_known_vectors() -> None:
     codec = BangcleCodec()
     codec.load()
-    assert codec.encode('{"a":"olá"}') == "Fv3Cz6/yIYgbb0nD4tAWfTw=="
-    assert codec.decode("Fv3Cz6/yIYgbb0nD4tAWfTw==") == '{"a":"olá"}'
-    assert login_key("segredo") == "10999B685767228A9C425C613F3D4A20"
+    assert codec.encode('{"a":"café"}') == "FhIMMlZu1y11Cj95gxJNN+w=="
+    assert codec.decode("FhIMMlZu1y11Cj95gxJNN+w==") == '{"a":"café"}'
+    assert login_key("secret") == "DA7E206F72183441EE0F910074EE480F"
     assert sign_fields({"b": "2", "a": None}, "K") == "4F1aEBc67Dc3A7fe1973FCb0CBa848217Ce32Fef"
     assert compute_checkcode({"b": "ç", "a": 1}) == "04e1ba93aa7feb0b4a74de6d54fbc250"
-    assert aes_encrypt_hex("olá", login_key("segredo")) == "1D7ECE10D1E535B1F244C3D09F380B71"
+    assert aes_encrypt_hex("café", login_key("secret")) == "9003E9BFBA1F75A3030A82B47107CCBF"
 
 
 def test_bad_ciphertext_is_a_clean_error() -> None:
@@ -159,7 +159,7 @@ async def test_guest_account_is_detected(client: BydClient, cloud: FakeCloud) ->
 async def test_login_errors(client: BydClient, cloud: FakeCloud) -> None:
     cloud.errors["/app/account/login"] = ["1003"]
     await client.get_vehicles()  # a clock error is corrected and retried
-    bad = BydClient(make_config(password="errada"), cloud)
+    bad = BydClient(make_config(password="wrong"), cloud)
     await bad.start()
     with pytest.raises(BydAuthenticationError) as info:
         await bad.get_vehicles()
