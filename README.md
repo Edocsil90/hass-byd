@@ -18,6 +18,9 @@ Integração de veículos BYD com o cliente da API incluído: não instala o `py
 
 Requer o Home Assistant 2026.2 ou mais recente.
 
+> [!IMPORTANT]
+> Use o Home Assistant **2026.12.2 ou mais recente**. As versões anteriores têm [falhas de segurança críticas](https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2/) na biblioteca `orjson`. A falha é do Home Assistant, não desta integração, mas afeta toda a instalação.
+
 ## Instalação
 
 **HACS (recomendado)**

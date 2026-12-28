@@ -7,7 +7,7 @@ from collections.abc import Callable
 
 import pytest
 
-from custom_components.byd_custom.api import BydClient, UpdateKind, mqtt
+from custom_components.byd_custom.api import BydClient, Command, UpdateKind, mqtt
 from custom_components.byd_custom.api.crypto import aes_encrypt_hex, md5_hex
 from custom_components.byd_custom.api.exceptions import BydPayloadError
 
@@ -225,4 +225,104 @@ async def test_push_answers_a_read(cloud: FakeCloud, monkeypatch: pytest.MonkeyP
         client._on_mqtt_payload(aes_encrypt_hex(json.dumps(message), key).encode())
     assert (await task).elec_percent == 33
     assert "/vehicleInfo/vehicle/vehicleRealTimeResult" not in cloud.endpoints()
+    await client.close()
+
+
+class FakeBroker:
+    """Accept MQTT connections over memory streams, and drop them on request."""
+
+    def __init__(self) -> None:
+        self.refuse = False
+        self.connects: list[bytes] = []
+        self._reader: asyncio.StreamReader | None = None
+
+    async def open_connection(self, host: str, port: int, **options: object):
+        reader = self._reader = asyncio.StreamReader()
+        broker = self
+
+        class Writer:
+            def write(self, data: bytes) -> None:
+                if data[0] == 0x10:
+                    broker.connects.append(data)
+                    reader.feed_data(
+                        b"\x20\x03\x00\x87\x00" if broker.refuse else b"\x20\x03\x00\x00\x00"
+                    )
+                elif data[0] == 0x82:
+                    reader.feed_data(b"\x90\x04\x00\x01\x00\x00")
+
+            async def drain(self) -> None:
+                await asyncio.sleep(0)
+
+            def close(self) -> None:
+                pass
+
+        return reader, Writer()
+
+    def drop(self) -> None:
+        self._reader.feed_eof()
+
+    def publish(self, payload: bytes) -> None:
+        self._reader.feed_data(mqtt._packet(0x30, b"\x00\x01t\x00" + payload))
+
+
+async def _until(condition: Callable[[], object]) -> None:
+    async with asyncio.timeout(5):
+        while not condition():  # noqa: ASYNC110 - there is no event to wait on
+            await asyncio.sleep(0.001)
+
+
+@pytest.fixture
+def broker(monkeypatch: pytest.MonkeyPatch) -> FakeBroker:
+    fake = FakeBroker()
+    monkeypatch.setattr(mqtt.asyncio, "open_connection", fake.open_connection)
+    monkeypatch.setattr(mqtt, "_BACKOFF_MIN", 0.001)
+    monkeypatch.setattr(mqtt, "_BACKOFF_MAX", 0.001)
+    monkeypatch.setattr("custom_components.byd_custom.api.client._MQTT_WAIT", 0.2)
+    return fake
+
+
+async def test_reconnecting_does_not_repeat_a_command(cloud: FakeCloud, broker: FakeBroker) -> None:
+    updates: list[tuple] = []
+    client = BydClient(
+        make_config(),
+        cloud,
+        ssl_context=ssl.create_default_context(),
+        on_update=lambda *args: updates.append(args),
+    )
+    await client.start()
+    await client.get_vehicles()
+    client.start_push()
+    await _until(lambda: client.push_connected)
+
+    # the connection drops while the car is still working on the command
+    unlock = asyncio.create_task(client.execute(VIN, Command.UNLOCK))
+    await _until(lambda: client._waiters)
+    broker.drop()
+    await _until(lambda: len(broker.connects) == 2 and client.push_connected)
+    await unlock
+    broker.drop()
+    await _until(lambda: len(broker.connects) == 3 and client.push_connected)
+    assert [item["commandType"] for item in cloud.commands()] == ["OPENDOOR"]
+    assert cloud.logins == 1
+
+    # and the new connection delivers, once
+    message = {"event": "vehicleInfo", "vin": VIN, "data": {"respondData": cloud.realtime}}
+    key = md5_hex(cloud.tokens["encryToken"])
+    broker.publish(aes_encrypt_hex(json.dumps(message), key).encode())
+    await _until(lambda: updates)
+    assert [kind for _, kind, _ in updates] == ["realtime"]
+    await client.close()
+    assert not client.push_connected
+
+
+async def test_repeated_refusals_renew_the_session(cloud: FakeCloud, broker: FakeBroker) -> None:
+    broker.refuse = True
+    client = BydClient(make_config(), cloud, ssl_context=ssl.create_default_context())
+    await client.start()
+    await client.get_vehicles()
+    client.start_push()
+    await _until(lambda: cloud.logins == 2)
+    assert len(broker.connects) == 3  # not a login per refusal
+    broker.refuse = False
+    await _until(lambda: client.push_connected)
     await client.close()
